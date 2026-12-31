@@ -403,8 +403,8 @@ export function buildDemoProject(videoAsset: MediaAsset, audioAsset: MediaAsset,
   const third = DEMO_SECONDS / 3;
 
   const titlePreset = findTextPreset("txt-title-02");
-  const lowerPreset = findTextPreset("txt-lower-02");
-  const captionPreset = findTextPreset("txt-caption-01");
+  const lowerPreset = findTextPreset("txt-lower-12");
+  const captionPreset = findTextPreset("txt-caption-21");
 
   const titleAudio: AudioParams = {
     gainDb: 0, pan: 0, fadeIn: 0, fadeOut: 0, fadeCurve: "linear", pitchRate: 1,
@@ -477,12 +477,12 @@ export function buildDemoProject(videoAsset: MediaAsset, audioAsset: MediaAsset,
   const lowerClip = makeDemoClip({
     trackId: textTrack.id, kind: "text", name: `Lower Third · ${lowerPreset.name}`, start: 3.45, duration: 2.55, color: "#ec4899",
     text: { ...defaultText(), ...lowerPreset.style, template: "lower", content: lowerPreset.content, fontFamily: lowerPreset.style.fontFamily ?? defaultText().fontFamily },
-    transform: { scale: 100, x: -640, y: 385, rotation: 0, anchorX: 0, anchorY: 0, flipH: false, flipV: false },
+    transform: { scale: 100, x: -340, y: 385, rotation: 0, anchorX: 0, anchorY: 0, flipH: false, flipV: false },
     keyframes: [
-      { id: uid("kf"), property: "x", time: 0, value: -730, easing: "easeOut" },
-      { id: uid("kf"), property: "x", time: 0.4, value: -640, easing: "easeOut" },
-      { id: uid("kf"), property: "x", time: 2.15, value: -640, easing: "easeIn" },
-      { id: uid("kf"), property: "x", time: 2.55, value: -760, easing: "easeIn" },
+      { id: uid("kf"), property: "x", time: 0, value: -440, easing: "easeOut" },
+      { id: uid("kf"), property: "x", time: 0.4, value: -340, easing: "easeOut" },
+      { id: uid("kf"), property: "x", time: 2.15, value: -340, easing: "easeIn" },
+      { id: uid("kf"), property: "x", time: 2.55, value: -470, easing: "easeIn" },
       { id: uid("kf"), property: "opacity", time: 0, value: 0, easing: "linear" },
       { id: uid("kf"), property: "opacity", time: 0.25, value: 100, easing: "linear" },
     ],

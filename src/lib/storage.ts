@@ -19,7 +19,6 @@ const PRESETS_KEY = "vespercut:custom-presets:v1";
 const DB_NAME = "vespercut-assets";
 const DB_VERSION = 1;
 const FONT_STORE = "fonts";
-const HANDOFF_STORE = "handoff";
 
 export type PresetKind = "text" | "effect" | "transition" | "motion" | "audio";
 export type AnyPreset = TextPreset | EffectPreset | TransitionPreset | MotionPreset | AudioPreset;

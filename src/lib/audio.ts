@@ -230,6 +230,7 @@ export class AudioEngine {
     const tracks = new Map(project.tracks.map((t) => [t.id, t]));
     for (const clip of project.clips) {
       if (clip.kind !== "audio" && clip.kind !== "video") continue;
+      if (clip.kind === "video" && clip.freezeAt != null) continue;
       const track = tracks.get(clip.trackId);
       if (!track || !isTrackAudible(track, project.tracks)) continue;
       const buffer = clip.assetId ? buffers[clip.assetId] : undefined;
@@ -380,7 +381,7 @@ export class AudioEngine {
   /** Requested timeline position -> context time anchor (used by the transport loop). */
   timelineTimeNow(): number | null {
     if (!this.active || !this.ctx) return null;
-    return this.startTimelineTime + (this.ctx.currentTime - Math.max(this.startCtxTime, this.ctx.currentTime) * 0 - this.startCtxTime);
+    return this.startTimelineTime + Math.max(0, this.ctx.currentTime - this.startCtxTime);
   }
 
   getStartCtxTime(): number {

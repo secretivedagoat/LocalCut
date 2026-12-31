@@ -191,22 +191,25 @@ export class WebGLRenderer {
     return tex;
   }
 
-  setVideo(assetId: string, video: HTMLVideoElement | null): void {
-    if (video) this.videos.set(assetId, video);
-    else this.videos.delete(assetId);
+  /** Register the hidden video element that feeds a video clip (key = clip id). */
+  setVideo(clipId: string, video: HTMLVideoElement | null): void {
+    if (video) this.videos.set(clipId, video);
+    else this.videos.delete(clipId);
   }
 
-  private getAssetTexture(asset: MediaAsset): WebGLTexture | null {
+  private getAssetTexture(asset: MediaAsset, clipKey: string): WebGLTexture | null {
     const gl = this.gl;
-    let tex = this.assetTextures.get(asset.id);
+    // Videos are keyed by clip id so two clips of the same asset (main + PiP, or a transition) never share a frame.
+    const mapKey = asset.kind === "video" ? clipKey : asset.id;
+    let tex = this.assetTextures.get(mapKey);
     if (!tex) {
       tex = this.makeTexture();
-      this.assetTextures.set(asset.id, tex);
+      this.assetTextures.set(mapKey, tex);
     }
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
     if (asset.kind === "video") {
-      const video = this.videos.get(asset.id);
+      const video = this.videos.get(clipKey);
       if (!video || video.readyState < 2 || video.videoWidth === 0) {
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
         return null;
@@ -251,7 +254,7 @@ export class WebGLRenderer {
     const th = Math.max(64, Math.round(tw / aspect));
     const local = this.currentLocalTime;
     const animated = Boolean(clip.text.typewriter || clip.text.karaoke);
-    let key = `${JSON.stringify(clip.text)}|${tw}x${th}|${animated ? local.toFixed(3) : "static"}`;
+    const key = `${JSON.stringify(clip.text)}|${tw}x${th}|${animated ? local.toFixed(3) : "static"}`;
     // Include flash/keyframe-independent style only; opacity and transforms live in uniforms.
     let entry = this.textCache.get(clip.id);
     if (!entry) {
@@ -290,6 +293,9 @@ export class WebGLRenderer {
     this.assets = new Map(assets.map((a) => [a.id, a]));
     const background = options.background ?? [0, 0, 0];
 
+    // The VAO must be bound before any draw call, including the base composition.
+    gl.bindVertexArray(this.vao);
+
     // Render the base composition.
     const base = this.renderComposition(project, time, w, h);
 
@@ -318,7 +324,6 @@ export class WebGLRenderer {
       if (transition) break;
     }
 
-    gl.bindVertexArray(this.vao);
     if (transition) {
       const nextFbo = this.renderComposition(project, transition.nextTime, w, h, true);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -380,7 +385,7 @@ export class WebGLRenderer {
       for (const clip of activeClips) {
         const local = Math.max(0, Math.min(clip.duration, time - clip.start));
         this.currentLocalTime = local;
-        if (!this.renderLayer(clip, local, w, h)) continue;
+        if (!this.renderLayer(clip, local, w, h, project)) continue;
         // cur + layer -> next
         gl.bindFramebuffer(gl.FRAMEBUFFER, next.fb);
         gl.viewport(0, 0, w, h);
@@ -403,7 +408,7 @@ export class WebGLRenderer {
     return cur;
   }
 
-  private renderLayer(clip: Clip, local: number, w: number, h: number): boolean {
+  private renderLayer(clip: Clip, local: number, w: number, h: number, project: Project): boolean {
     const gl = this.gl;
     const asset = clip.assetId ? this.assets.get(clip.assetId) : undefined;
     let sourceTex: WebGLTexture | null = null;
@@ -415,12 +420,12 @@ export class WebGLRenderer {
       srcAspect = textTex.aspect;
     } else {
       if (!asset || (asset.kind !== "video" && asset.kind !== "image")) return false;
-      sourceTex = this.getAssetTexture(asset);
+      sourceTex = this.getAssetTexture(asset, clip.id);
       if (!sourceTex) return false;
       let sw = asset.width;
       let sh = asset.height;
       if (asset.kind === "video") {
-        const video = this.videos.get(asset.id);
+        const video = this.videos.get(clip.id);
         if (video && video.videoWidth) {
           sw = video.videoWidth;
           sh = video.videoHeight;
@@ -443,8 +448,12 @@ export class WebGLRenderer {
     gl.uniform1i(this.u(info, "uTex"), 0);
     gl.uniform2f(this.u(info, "uRes"), w, h);
 
+    // Transforms are authored in project/stage pixels (e.g. 1920x1080), so normalize by the
+    // project size — not the render target — or positions drift when previewing at a smaller resolution.
     const tf = keyframedTransform(clip, local);
-    gl.uniform2f(this.u(info, "uPos"), tf.x / (w / 2), tf.y / (h / 2));
+    const stageW = Math.max(1, project.width);
+    const stageH = Math.max(1, project.height);
+    gl.uniform2f(this.u(info, "uPos"), tf.x / (stageW / 2), tf.y / (stageH / 2));
     gl.uniform1f(this.u(info, "uAngle"), (tf.rotation * Math.PI) / 180);
     gl.uniform1f(this.u(info, "uScale"), Math.max(0.01, tf.scale / 100));
     gl.uniform2f(this.u(info, "uAnchor"), tf.anchorX / 100, tf.anchorY / 100);

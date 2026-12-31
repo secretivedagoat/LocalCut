@@ -1,0 +1,55 @@
+name: Bug report
+description: Report something in VesperCut that does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve VesperCut. Please do not attach private media files; describe them instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the problem and what you expected instead.
+      placeholder: I clicked Export MP4 and ...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open /editor
+        2. Click Load demo
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131 on Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Landing page
+        - Studio preview / compositor
+        - Timeline editing
+        - Media library / presets
+        - Audio / mixer
+        - Text and fonts
+        - Export
+        - Customize / shortcuts
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console output or screenshots
+      description: Paste any errors from the browser console. Screenshots are welcome.
+      render: text

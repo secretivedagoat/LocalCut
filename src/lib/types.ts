@@ -324,10 +324,12 @@ export const DEFAULT_SHORTCUTS: Record<string, string> = {
   export: "Ctrl+E",
   shortcuts: "?",
   deleteSelected: "Delete",
+  airControl: "Ctrl+K",
+  duplicate: "Ctrl+D",
 };
 
 export const DEFAULT_SETTINGS: StudioSettings = {
-  theme: "light",
+  theme: "dark",
   accent: "#7C3AED",
   accentName: "Soft Violet",
   layout: "default",

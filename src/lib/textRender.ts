@@ -1,11 +1,6 @@
 import { clamp, type TextProps } from "./types";
 import { hexToRgba } from "./utils";
 
-interface LineLayout {
-  text: string;
-  width: number;
-}
-
 function fontString(text: TextProps, px: number): string {
   return `${text.italic ? "italic " : ""}${text.fontWeight} ${px}px ${text.fontFamily}`;
 }
@@ -149,7 +144,7 @@ export function drawTextLayer(
   ctx.restore();
 }
 
-export function textLayerLines(props: TextProps, W: number, H: number): number {
+export function textLayerLines(props: TextProps, W: number, _H: number): number {
   const px = props.fontSize * (W / 1920);
   const charsPerLine = Math.max(8, Math.floor((W * 0.84) / Math.max(1, px * 0.56)));
   return Math.max(1, Math.ceil(props.content.length / charsPerLine));

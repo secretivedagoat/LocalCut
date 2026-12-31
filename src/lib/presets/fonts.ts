@@ -147,7 +147,8 @@ function buildTextPresets(
           shadow: false,
           italic: i === 3,
         };
-        transform = { x: -650, y: 390 };
+        // Left-aligned boxes grow with their text, so keep them well inside the frame edge.
+        transform = { x: -340, y: 390 };
         break;
       }
       case "caption":

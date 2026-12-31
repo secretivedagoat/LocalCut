@@ -9,3 +9,6 @@ dist
 next-env.d.ts
 .DS_Store
 coverage
+
+# Local verification screenshots
+shots/

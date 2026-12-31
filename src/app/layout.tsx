@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description:
     "VesperCut is an open-source, zero-upload video editor and audio workstation. WebGL2 compositing, Web Audio DSP, multi-track timeline, and local FFmpeg export.",
   applicationName: "VesperCut",
+  icons: { icon: "/icon.svg" },
   keywords: ["video editor", "audio editor", "browser", "WebGL", "Web Audio", "open source", "zero upload"],
   openGraph: {
     title: "VesperCut — Create, Edit, Express.",
